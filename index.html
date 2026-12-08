@@ -2823,7 +2823,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 </style>
 </head>
 <body>
-<!-- PLAYER ESTILO DISCO DE VINIL (COM ICONES LIMPOS SEM EMOJI) -->
+<!-- PLAYER ESTILO DISCO DE VINIL (OTIMIZADO PARA TODOS OS CELULARES) -->
 <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
 
 <style>
@@ -2840,9 +2840,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     display: none;
     align-items: center;
     gap: 12px;
-    background: rgba(15, 15, 22, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15, 15, 22, 0.94);
     border: 1px solid rgba(255, 215, 0, 0.45);
     border-right: none;
     border-radius: 50px 0 0 50px;
@@ -2850,6 +2848,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
     box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    will-change: right;
   }
 
   .vinil-widget.aberto {
@@ -2870,6 +2869,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     flex-shrink: 0;
     box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
     animation: girarVinil 4s linear infinite;
+    will-change: transform;
   }
 
   .vinil-disco.pausado {
@@ -2935,17 +2935,6 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
   const iconePausar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><span>Parar música</span>';
   const iconeTocar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Tocar música</span>';
 
-  function iniciarMusica() {
-    if (!iniciou) {
-      audio.currentTime = 13; 
-      audio.play().then(() => {
-        iniciou = true;
-        disco.classList.remove("pausado");
-        textoBtn.innerHTML = iconePausar;
-      }).catch(() => {});
-    }
-  }
-
   function clicarVinil(e) {
     widget.classList.toggle("aberto");
   }
@@ -2969,9 +2958,11 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     }
   });
 
+  // Destrava o áudio e já posiciona no segundo escolhido durante o toque da verificação
   document.addEventListener("pointerdown", () => {
     if (!iniciou) {
       audio.muted = true;
+      audio.currentTime = 13;
       audio.play().then(() => {
         audio.pause();
         audio.muted = false;
@@ -2979,11 +2970,20 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     }
   }, { once: true });
 
+  // Quando a segunda tela abrir, a música já está pronta e toca sem travar nada
   if (paginaBio) {
     const observador = new MutationObserver(() => {
       if (!paginaBio.hidden) {
         widget.style.display = "flex";
-        iniciarMusica();
+        setTimeout(() => {
+          if (!iniciou) {
+            audio.play().then(() => {
+              iniciou = true;
+              disco.classList.remove("pausado");
+              textoBtn.innerHTML = iconePausar;
+            }).catch(() => {});
+          }
+        }, 250);
       }
     });
     observador.observe(paginaBio, { attributes: true, attributeFilter: ["hidden"] });
@@ -2991,4 +2991,5 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 </script>
 </body>
 </html>
+
 
