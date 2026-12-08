@@ -2823,7 +2823,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 </style>
 </head>
 <body>
-<!-- PLAYER ESTILO DISCO DE VINIL (SO TOCA E APARECE NA SEGUNDA TELA) -->
+<!-- PLAYER ESTILO DISCO DE VINIL (COM ICONES LIMPOS SEM EMOJI) -->
 <audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
 
 <style>
@@ -2897,6 +2897,8 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 
   .vinil-controle {
     display: none;
+    align-items: center;
+    gap: 7px;
     color: #fff;
     font-size: 13px;
     font-weight: 700;
@@ -2906,7 +2908,7 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
   }
 
   .vinil-widget.aberto .vinil-controle {
-    display: block;
+    display: flex;
   }
 </style>
 
@@ -2917,7 +2919,8 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     </div>
   </div>
   <div class="vinil-controle" id="vinilTexto" onclick="alternarMusica(event)">
-    ⏸ Parar música
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg>
+    <span>Parar música</span>
   </div>
 </div>
 
@@ -2929,13 +2932,16 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
   const paginaBio = document.getElementById("bio");
   let iniciou = false;
 
+  const iconePausar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg><span>Parar música</span>';
+  const iconeTocar = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Tocar música</span>';
+
   function iniciarMusica() {
     if (!iniciou) {
-      audio.currentTime = 14; // <-- TROQUE O 30 PELO SEGUNDO QUE VOCÊ ESCOLHEU
+      audio.currentTime = 30; // <-- TROQUE O 30 PELO SEGUNDO QUE VOCÊ ESCOLHEU
       audio.play().then(() => {
         iniciou = true;
         disco.classList.remove("pausado");
-        textoBtn.innerHTML = "⏸ Parar música";
+        textoBtn.innerHTML = iconePausar;
       }).catch(() => {});
     }
   }
@@ -2949,11 +2955,11 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     if (audio.paused) {
       audio.play();
       disco.classList.remove("pausado");
-      textoBtn.innerHTML = "⏸ Parar música";
+      textoBtn.innerHTML = iconePausar;
     } else {
       audio.pause();
       disco.classList.add("pausado");
-      textoBtn.innerHTML = "▶ Tocar música";
+      textoBtn.innerHTML = iconeTocar;
     }
   }
 
@@ -2963,7 +2969,6 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     }
   });
 
-  // Destrava o áudio no mudo durante a verificação, sem tocar nada ainda
   document.addEventListener("pointerdown", () => {
     if (!iniciou) {
       audio.muted = true;
@@ -2974,7 +2979,6 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
     }
   }, { once: true });
 
-  // Só solta o som e mostra o disco quando a segunda tela abrir
   if (paginaBio) {
     const observador = new MutationObserver(() => {
       if (!paginaBio.hidden) {
