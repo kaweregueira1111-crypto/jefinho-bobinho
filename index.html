@@ -2823,3 +2823,160 @@ body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;
 </style>
 </head>
 <body>
+<!-- PLAYER ESTILO DISCO DE VINIL (SO APARECE NA SEGUNDA TELA) -->
+<audio id="bgMusic" src="musica.mp3" loop preload="auto"></audio>
+
+<style>
+  @keyframes girarVinil {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .vinil-widget {
+    position: fixed;
+    top: 140px;
+    right: -36px; /* Metade do disco escondida na borda direita */
+    z-index: 9999;
+    display: none; /* Começa invisível na tela de verificação */
+    align-items: center;
+    gap: 12px;
+    background: rgba(15, 15, 22, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-right: none;
+    border-radius: 50px 0 0 50px;
+    padding: 6px 14px 6px 6px;
+    transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+  }
+
+  /* Quando clica, ele entra inteiro na tela */
+  .vinil-widget.aberto {
+    right: 12px;
+    border-right: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 50px;
+  }
+
+  .vinil-disco {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(#111 0, #111 3px, #242424 4px, #111 5px);
+    border: 2px solid #ffd700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+    animation: girarVinil 4s linear infinite;
+  }
+
+  .vinil-disco.pausado {
+    animation-play-state: paused;
+  }
+
+  /* Miolo do disco com musica.png */
+  .vinil-miolo {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid #ffd700;
+    background: #1a1a24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .vinil-miolo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vinil-controle {
+    display: none;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    padding-right: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .vinil-widget.aberto .vinil-controle {
+    display: block;
+  }
+</style>
+
+<div class="vinil-widget" id="vinilWidget" onclick="clicarVinil(event)">
+  <div class="vinil-disco" id="vinilDisco">
+    <div class="vinil-miolo">
+      <img src="musica.png" alt="Música" onerror="this.parentElement.innerHTML='🎵'">
+    </div>
+  </div>
+  <div class="vinil-controle" id="vinilTexto" onclick="alternarMusica(event)">
+    ⏸ Parar música
+  </div>
+</div>
+
+<script>
+  const audio = document.getElementById("bgMusic");
+  const widget = document.getElementById("vinilWidget");
+  const disco = document.getElementById("vinilDisco");
+  const textoBtn = document.getElementById("vinilTexto");
+  const paginaBio = document.getElementById("bio");
+  let iniciou = false;
+
+  function iniciarMusica() {
+    if (!iniciou) {
+      audio.play().then(() => {
+        iniciou = true;
+        disco.classList.remove("pausado");
+        textoBtn.innerHTML = "⏸ Parar música";
+      }).catch(() => {});
+    }
+  }
+
+  function clicarVinil(e) {
+    widget.classList.toggle("aberto");
+  }
+
+  function alternarMusica(e) {
+    e.stopPropagation();
+    if (audio.paused) {
+      audio.play();
+      disco.classList.remove("pausado");
+      textoBtn.innerHTML = "⏸ Parar música";
+    } else {
+      audio.pause();
+      disco.classList.add("pausado");
+      textoBtn.innerHTML = "▶ Tocar música";
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    if (!widget.contains(e.target)) {
+      widget.classList.remove("aberto");
+    }
+  });
+
+  // Observa quando a tela principal (id="bio") deixa de ficar oculta (hidden)
+  if (paginaBio) {
+    const observador = new MutationObserver(() => {
+      if (!paginaBio.hidden) {
+        widget.style.display = "flex"; // Mostra o disco na segunda tela
+        iniciarMusica(); // Toca a música automaticamente
+      }
+    });
+    observador.observe(paginaBio, { attributes: true, attributeFilter: ["hidden"] });
+  }
+
+  // Garante o desbloqueio do áudio no toque de "Segure para entrar"
+  document.addEventListener("pointerdown", iniciarMusica, { once: true });
+</script>
+</body>
+</html>
